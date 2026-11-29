@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Scam Shield</title>
+<style>
+:root{--ink:#14213d;--mute:#5b6781;--brand:#4338ca;--brand2:#0e7490;--line:#e3e7f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef1fa;color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,#312e81,#4338ca 55%,#0e7490);color:#fff;text-align:center;padding:28px 16px 52px;border-radius:0 0 32px 32px}
+header svg{width:60px;height:60px;filter:drop-shadow(0 6px 10px #0005)}
+h1{margin:8px 0 4px;font-size:1.8rem;letter-spacing:-.02em}
+header div{opacity:.9}
+main{max-width:520px;margin:-30px auto 0;padding:0 16px 24px}
+h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 b{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:.9rem}
+section,details{background:#fff;border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:0 8px 24px #1e1b4b14}
+summary{font-weight:700;cursor:pointer}
+button,input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:inherit;margin-top:10px}
+button{cursor:pointer;font-weight:600;transition:transform .12s,box-shadow .2s}
+button:hover{box-shadow:0 4px 14px #4338ca26}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0;color:#fff;padding:15px;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{margin:0;padding:16px 8px}
+.grid span{display:block;font-size:1.8rem;margin-bottom:4px}
+button[aria-pressed="true"]{border-color:var(--brand);background:#eef2ff;box-shadow:0 0 0 2px var(--brand) inset}
+#reader{border-radius:14px;overflow:hidden;margin-top:10px}
+#result{border:2px solid;scroll-margin-top:12px;animation:rise .35s ease-out}
+#result.danger{border-color:#dc2626;background:linear-gradient(#fee2e2,#fff 70%)}
+#result.caution{border-color:#d97706;background:linear-gradient(#fef3c7,#fff 70%)}
+#result.ok{border-color:#16a34a;background:linear-gradient(#dcfce7,#fff 70%)}
+#level{font-size:1.45rem;font-weight:800;margin:0;text-align:center}
+#spoken{font-size:1.15rem;font-weight:600;text-align:center}
+#ask{background:#fff;border:2px dashed var(--brand);border-radius:14px;padding:14px;margin:12px 0}
+dl{margin:12px 0;padding:6px 14px 12px;background:#f6f7fc;border-radius:14px;overflow-wrap:anywhere}
+dt{font-size:.78rem;color:var(--mute);margin-top:8px}
+dd{margin:0;font-weight:600}
+small{color:var(--mute);display:block;margin-top:10px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{padding-bottom:90px}
+.view{animation:rise .3s ease-out}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:4px;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #1e1b4b1f}
+nav a{flex:1;max-width:130px;text-align:center;text-decoration:none;color:var(--mute);font-size:.8rem;font-weight:700;padding:6px;border-radius:14px}
+nav span{display:block;font-size:1.4rem}
+nav a[aria-current="page"]{background:#eef2ff;color:var(--brand)}
+a.cta{display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700;font-size:1.15rem;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 8px 20px #4338ca40}
+.feature{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #1e1b4b14}
+.feature>span{font-size:2rem}
+.feature small{margin:2px 0 0}
+section p{margin:0 0 4px}
+li{margin-bottom:6px;overflow-wrap:anywhere}
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:calc(100vh - 380px);min-height:calc(100svh - 380px);padding:48px 4px 32px}
+.hero p{margin:0;font-size:1.3rem;font-weight:600;color:var(--mute)}
+.hero strong{font-size:clamp(2.4rem,11vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:12px 0;color:var(--brand)}
+.hero small{font-size:1rem;max-width:340px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 13v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="#fff"/><path d="m20 32 9 9 16-18" fill="none" stroke="#4338ca" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1>QR Scam Shield</h1>
+<div>Check the code before you trust it</div>
+</header>
+<main>
+<div class="view" id="view-home">
+<div class="hero">
+<p>Scammers hide behind QR codes.</p>
+<strong>Check before you pay.</strong>
+<small>Spot payment tricks and suspicious links before you open or pay anything.</small>
+</div>
+<a class="cta" href="#scan">📷 Start checking a code</a>
+<section>
+<h2>How it works</h2>
+<p><strong>1. Choose</strong> what you expect the code to do.</p>
+<p><strong>2. Scan</strong> it, upload it or paste its text.</p>
+<p><strong>3. Read or hear</strong> the warning before you act.</p>
+</section>
+<a class="feature" href="#scan"><span aria-hidden="true">🔍</span><div><strong>Promise vs. Reality</strong><small>Warns if a "receive money" code really asks you to pay.</small></div></a>
+<a class="feature" href="#shops"><span aria-hidden="true">🏪</span><div><strong>Sticker check</strong><small>Remember a shop and spot a changed code later.</small></div></a>
+<a class="feature" href="#demo"><span aria-hidden="true">▶️</span><div><strong>Try a demo</strong><small>See safe examples with made-up data.</small></div></a>
+<small>This tool uses basic rules. It cannot prove a code is safe. Voice warnings are available in English, Hindi and Tamil.</small>
+</div>
+
+<div class="view" id="view-scan" hidden>
+
+<section>
+<h2><b>1</b>What do you expect?</h2>
+<div class="grid" id="expect">
+<button data-e="receive" aria-pressed="false"><span aria-hidden="true">💰</span>Receive money</button>
+<button data-e="shop" aria-pressed="false"><span aria-hidden="true">🏪</span>Pay a shop</button>
+<button data-e="fine" aria-pressed="false"><span aria-hidden="true">🧾</span>Pay a fine</button>
+<button data-e="web" aria-pressed="false"><span aria-hidden="true">🌐</span>Open a menu or website</button>
+</div>
+<div id="shopPick" hidden>
+<select id="shopSelect" aria-label="Known shop"></select>
+<small>First visit? Leave this unselected. We will help you check.</small>
+</div>
+</section>
+
+<section>
+<h2><b>2</b>Check the code</h2>
+<button class="primary" id="camBtn">📷 Scan with camera</button>
+<div id="reader"></div>
+<label><small>Or upload a QR image</small><input type="file" id="file" accept="image/*"></label>
+<textarea id="text" rows="3" placeholder="Or paste the QR text here" aria-label="QR text"></textarea>
+<button id="checkBtn">Check text</button>
+<small id="msg" role="status"></small>
+</section>
+
+<section id="result" hidden aria-live="polite">
+<p id="level"></p>
+<p id="spoken"></p>
+<ul id="reasons"></ul>
+<div id="ask" hidden>
+<strong>Before you pay: open this code in your payment app, without entering your PIN. Does the name shown there match this shop?</strong>
+<div class="grid" style="margin-top:10px"><button id="yes">✅ Yes</button><button id="no">❌ No / Not sure</button></div>
+<small id="askMsg" role="status"></small>
+<button id="remember" class="primary" hidden>⭐ Remember this shop</button>
+</div>
+<dl id="details"></dl>
+<select id="lang" aria-label="Voice language">
+<option value="en">English</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option>
+</select>
+<button id="replay">Replay voice</button>
+<small id="voiceNote"></small>
+<small>This tool uses basic rules. It cannot prove a code is safe. Nothing is opened or paid.</small>
+</section>
+
+</div>
+
+<div class="view" id="view-shops" hidden>
+<section>
+<h2>Saved shops (sticker check)</h2>
+<ul id="savedList"></ul>
+<small>Tap "Remember this shop" after a scan, or add one below. Later, choose "Pay a shop", select it and scan the sticker.</small>
+<input id="shopName" placeholder="Shop name" aria-label="Shop name">
+<input id="shopId" placeholder="Real UPI ID, e.g. shop@demo" aria-label="Real UPI ID" autocapitalize="off">
+<button id="saveShop">Save shop</button>
+<button id="clearShops">Delete all saved shops</button>
+<small id="shopMsg" role="status"></small>
+</section>
+
+<section>
+<h2>Shop directory (demo data)</h2>
+<small>Made-up sample shops showing how a verified directory could work. Nothing here is really verified.</small>
+<ul id="dirList"></ul>
+</section>
+</div>
+
+<div class="view" id="view-demo" hidden>
+
+<section>
+<h2>Demo examples</h2>
+<small>Tap an example to see its result on the Scan page.</small>
+<button data-demo="cashback">Fake cashback</button>
+<button data-demo="first">First visit to a shop</button>
+<button data-demo="genuine">Genuine shop</button>
+<button data-demo="swapped">Swapped sticker</button>
+<button data-demo="phish">Fake bank link</button>
+<small>All names and IDs are made up. "Genuine shop" and "Swapped sticker" use the demo directory.</small>
+</section>
+</div>
+</main>
+<nav aria-label="Pages">
+<a href="#home"><span aria-hidden="true">🏠</span>Home</a>
+<a href="#scan"><span aria-hidden="true">📷</span>Scan</a>
+<a href="#shops"><span aria-hidden="true">🏪</span>Shops</a>
+<a href="#demo"><span aria-hidden="true">▶️</span>Demo</a>
+</nav>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const RANK = {ok:0, caution:1, danger:2};
+const TITLE = {ok:"✅ NO WARNING SIGNS FOUND", caution:"⚠️ CAUTION", danger:"🛑 DANGER"};
+const SAY = {
+ en:{pay:"Stop! You will pay money, not receive it.",
+     notweb:"Stop! This is a payment code, not a website.",
+     swap:"Stop! This is not this shop's recorded code. It may be a fake sticker.",
+     link:"Danger! Do not open this link.",
+     payee:"Be careful. Check the payee name before paying.",
+     care:"Be careful. Check this code before you continue.",
+     match:"This matches the shop's recorded code. Check the amount before paying.",
+     clean:"No warning signs found. Still, check before you continue.",
+     stop:"Stop! Do not pay. Ask the shopkeeper first."},
+ hi:{pay:"रुकिए! आपको पैसे मिलेंगे नहीं, आपके खाते से पैसे जाएँगे।",
+     notweb:"रुकिए! यह भुगतान का कोड है, वेबसाइट नहीं।",
+     swap:"रुकिए! यह इस दुकान का दर्ज कोड नहीं है। यह नकली स्टिकर हो सकता है।",
+     link:"खतरा! इस लिंक को न खोलें।",
+     payee:"सावधान रहें। भुगतान करने से पहले पाने वाले का नाम जाँचें।",
+     care:"सावधान रहें। आगे बढ़ने से पहले इस कोड को जाँचें।",
+     match:"यह दुकान के दर्ज कोड से मेल खाता है। भुगतान से पहले राशि जाँचें।",
+     clean:"कोई चेतावनी संकेत नहीं मिला। फिर भी आगे बढ़ने से पहले जाँचें।",
+     stop:"रुकिए! भुगतान न करें। पहले दुकानदार से पूछें।"},
+ ta:{pay:"நில்லுங்கள்! உங்களுக்குப் பணம் வராது, உங்கள் பணம் தான் போகும்.",
+     notweb:"நில்லுங்கள்! இது பணம் செலுத்தும் குறியீடு, இணையதளம் அல்ல.",
+     swap:"நில்லுங்கள்! இது இந்தக் கடையின் பதிவு செய்யப்பட்ட குறியீடு அல்ல. போலி ஸ்டிக்கராக இருக்கலாம்.",
+     link:"ஆபத்து! இந்த இணைப்பைத் திறக்க வேண்டாம்.",
+     payee:"கவனம். பணம் செலுத்தும் முன் பெறுபவரின் பெயரைச் சரிபார்க்கவும்.",
+     care:"கவனம். தொடரும் முன் இந்தக் குறியீட்டைச் சரிபார்க்கவும்.",
+     match:"இது கடையின் பதிவு செய்யப்பட்ட குறியீட்டுடன் பொருந்துகிறது. பணம் செலுத்தும் முன் தொகையைச் சரிபார்க்கவும்.",
+     clean:"எச்சரிக்கை அறிகுறிகள் எதுவும் இல்லை. இருந்தாலும் தொடரும் முன் சரிபார்க்கவும்.",
+     stop:"நில்லுங்கள்! பணம் செலுத்த வேண்டாம். முதலில் கடைக்காரரிடம் கேளுங்கள்."}
+};
+const SHORTENERS = ["bit.ly","tinyurl.com","t.co","goo.gl","is.gd","cutt.ly","rb.gy","ow.ly","shorturl.at","tiny.cc"];
+
+/* Made-up sample data, not a real verification service */
+const DIRECTORY = [
+ {name:"Demo Tea Stall", id:"shop@demo", directory:true},
+ {name:"Demo Book Store", id:"books@demo", directory:true}
+];
+
+/* Core rules: no screen code in here */
+function analyze(raw, expect, shop){
+  const text = raw.trim();
+  const found = [];
+  const details = [];
+  let payee = null;
+  const add = (level, key, reason) => found.push({level, key, reason});
+  const upi = /^upi:\/\//i.test(text);
+  const emv = /^000201/.test(text);
+  const web = /^(https?:\/\/|www\.)\S+$/i.test(text);
+
+  if (upi || emv){
+    if (expect === "receive") add("danger","pay","This is a payment code. You will PAY money, not receive it.");
+    if (expect === "web") add("danger","notweb","You expected a website, but this code asks for payment.");
+  }
+  if (upi){
+    let u = null;
+    try { u = new URL(text); } catch(e){}
+    const q = u ? u.searchParams : new URLSearchParams();
+    const action = u ? u.host.toLowerCase() : "";
+    const pa = (q.get("pa") || "").trim();
+    const am = q.get("am");
+    details.push(["Type","UPI payment code"],["Payee name (written in the code, not verified)",q.get("pn") || "Not given"],
+                 ["UPI ID",pa || "Not given"],["Amount",am ? "₹" + am : "Not fixed in the code"]);
+    if (action !== "pay") add("caution","care","This is not an ordinary payment request. It may set up a mandate or another action.");
+    if (!pa) add("caution","care","No UPI ID found in this code.");
+    if (q.getAll("pa").length > 1) add("danger","care","The code contains more than one UPI ID.");
+    if (action === "pay" && /^[\w.\-]+@[\w.\-]+$/.test(pa)) payee = {id:pa, name:(q.get("pn") || pa).trim() || pa};
+    if (shop && expect === "shop"){
+      if (pa.toLowerCase() !== shop.id.toLowerCase())
+        add("danger","swap",`Possible fake sticker. ${shop.directory ? "Demo directory" : "Saved"} ID for ${shop.name} is ${shop.id}.`);
+      else add("ok","match",`Matches ${shop.directory ? "demo directory" : "saved"} shop: ${shop.name}.`);
+    } else if (expect === "shop" || expect === "fine")
+      add("caution","payee","Check the payee name and UPI ID before paying.");
+  } else if (web){
+    let u = null;
+    try { u = new URL(/^www\./i.test(text) ? "http://" + text : text); } catch(e){}
+    if (!u) add("caution","care","This web address is not valid and cannot be checked.");
+    else {
+      const host = u.hostname.toLowerCase().replace(/\.$/,"");
+      details.push(["Type","Web link"],["Real website (domain)",host],["Full address (not opened)",u.href]);
+      const signs = [];
+      if (u.protocol !== "https:") signs.push("The link does not use secure https.");
+      if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.startsWith("[")) signs.push("It uses a number address instead of a website name.");
+      if (host.split(".").some(p => p.startsWith("xn--"))) signs.push("The domain uses special characters that can imitate other names.");
+      if (SHORTENERS.includes(host.replace(/^www\./,""))) signs.push("A short link hides the real destination.");
+      if (u.username || u.password) signs.push("An @ sign hides the real website name.");
+      const words = ["kyc","verify","reward"].filter(w => u.href.toLowerCase().includes(w));
+      if (words.length) signs.push("The address contains pressure words: " + words.join(", ") + ".");
+      const level = signs.length >= 2 ? "danger" : "caution";
+      signs.forEach(s => add(level, level === "danger" ? "link" : "care", s));
+      const official = host === "demobank.example" || host.endsWith(".demobank.example");
+      if (host.includes("demobank") && !official) add("danger","link","This is NOT DemoBank's official website (demobank.example).");
+    }
+    if (expect === "receive") add("caution","care","A web link is not needed to receive a UPI payment.");
+    if (expect === "shop") add("caution","care","You expected to pay a shop, but this is a web link.");
+    if (expect === "fine") add("caution","care","Confirm this is the official website before paying any fine.");
+    if (shop && expect === "shop") add("danger","swap",`This is not the saved payment code for ${shop.name}.`);
+  } else if (emv){
+    details.push(["Type","Payment code (EMV / Bharat QR)"]);
+    add("caution","care","This app cannot read the payee in this code. Check it in your payment app.");
+    if (shop && expect === "shop") add("caution","care","It could not be compared with the saved shop.");
+  } else {
+    details.push(["Type","Other content"],["Content",text.slice(0,300)]);
+    add("caution","care","This code cannot be checked.");
+    if (shop && expect === "shop") add("danger","swap",`This is not the saved payment code for ${shop.name}.`);
+  }
+  if (!found.length) add("ok","clean","The basic checks found no warning signs.");
+  // Most serious warning wins; first one found wins a tie
+  const top = found.reduce((a,b) => RANK[b.level] > RANK[a.level] ? b : a);
+  return {level:top.level, key:top.key, payee, reasons:[...new Set(found.map(f => f.reason))], details};
+}
+
+/* Storage */
+let memory = [];
+function loadShops(){
+  try {
+    const s = JSON.parse(localStorage.getItem("qrShops"));
+    if (Array.isArray(s)) memory = s.filter(x => x && typeof x.name === "string" && typeof x.id === "string");
+  } catch(e){}
+  return memory;
+}
+function storeShops(list){
+  memory = list;
+  try { localStorage.setItem("qrShops", JSON.stringify(list)); return true; } catch(e){ return false; }
+}
+function drawShops(selected){
+  const sel = $("shopSelect");
+  sel.replaceChildren(new Option("No shop selected / first visit",""));
+  const group = (label, list, prefix) => {
+    if (!list.length) return;
+    const g = document.createElement("optgroup");
+    g.label = label;
+    list.forEach(s => g.append(new Option(`${s.name} (${s.id})`, prefix + s.id + "|" + s.name)));
+    sel.append(g);
+  };
+  group("My saved shops", loadShops(), "s:");
+  group("Demo directory (sample data)", DIRECTORY, "d:");
+  sel.value = selected || "";
+  const saved = loadShops().map(s => `${s.name}: ${s.id}`);
+  $("savedList").replaceChildren(...(saved.length ? saved : ["No shops saved yet."]).map(t => Object.assign(document.createElement("li"),{textContent:t})));
+}
+const pickedShop = () => {
+  const v = $("shopSelect").value;
+  return (v.startsWith("d:") ? DIRECTORY : loadShops()).find(s => v.slice(2) === s.id + "|" + s.name);
+};
+
+/* Screen */
+let expect = "", last = null, scanner = null, scanning = false;
+const say = t => $("msg").textContent = t;
+const hide = () => { last = null; $("result").hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); };
+
+function setExpect(e){
+  expect = e;
+  document.querySelectorAll("#expect button").forEach(b => b.setAttribute("aria-pressed", b.dataset.e === e));
+  $("shopPick").hidden = e !== "shop";
+  hide();
+}
+function check(text){
+  hide();
+  if (!expect) return say("First choose what you expect (step 1).");
+  if (!text.trim()) return say("Scan, upload or paste a code first.");
+  say("");
+  const shop = expect === "shop" ? pickedShop() : undefined;
+  last = analyze(text, expect, shop);
+  const p = last.payee;
+  const unknown = expect === "shop" && !shop && p && last.level !== "danger";
+  if (unknown){
+    const mine = loadShops().find(s => s.id.toLowerCase() === p.id.toLowerCase());
+    const listed = DIRECTORY.find(s => s.id.toLowerCase() === p.id.toLowerCase());
+    if (mine) last.reasons.unshift(`This ID is saved on your phone as ${mine.name}. Is that the shop you are at?`);
+    if (listed) last.reasons.unshift(`This ID is in the demo directory as ${listed.name}. Is that the shop you are at?`);
+    last.canRemember = !mine;
+  }
+  $("ask").hidden = !unknown;
+  $("remember").hidden = true;
+  $("askMsg").textContent = "";
+  $("result").className = last.level;
+  $("result").hidden = false;
+  $("level").textContent = TITLE[last.level];
+  $("reasons").replaceChildren(...last.reasons.map(r => Object.assign(document.createElement("li"),{textContent:r})));
+  $("details").replaceChildren(...last.details.flatMap(([k,v]) => [
+    Object.assign(document.createElement("dt"),{textContent:k}),
+    Object.assign(document.createElement("dd"),{textContent:v})]));
+  speak();
+  $("result").scrollIntoView({behavior:"smooth"});
+}
+function paint(level, key){
+  last.level = level; last.key = key;
+  $("result").className = level;
+  $("level").textContent = TITLE[level];
+  speak();
+}
+function speak(){
+  if (!last) return;
+  const lang = $("lang").value, sentence = SAY[lang][last.key];
+  $("spoken").textContent = sentence;
+  $("voiceNote").textContent = "";
+  if (!window.speechSynthesis) return $("voiceNote").textContent = "Voice is not supported on this browser.";
+  speechSynthesis.cancel();
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang.toLowerCase().startsWith(lang));
+  if (voices.length && !voice) return $("voiceNote").textContent = "No voice for this language on this device. Please read the text above.";
+  const u = new SpeechSynthesisUtterance(sentence);
+  u.lang = lang + "-IN";
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+async function stopCamera(){
+  if (!scanning) return;
+  scanning = false;
+  try { await scanner.stop(); scanner.clear(); } catch(e){}
+  $("camBtn").textContent = "📷 Scan with camera";
+}
+$("camBtn").onclick = async () => {
+  if (scanning) return stopCamera();
+  if (!expect) return say("First choose what you expect (step 1).");
+  if (!window.Html5Qrcode) return say("Scanner did not load. Check the internet, or paste the text.");
+  hide(); say("Starting camera…");
+  $("camBtn").disabled = true;
+  try {
+    scanner = new Html5Qrcode("reader");
+    let done = false;
+    await scanner.start({facingMode:"environment"}, {fps:10, qrbox:{width:220,height:220}}, async value => {
+      if (done) return;
+      done = true;
+      await stopCamera();
+      $("text").value = value;
+      check(value);
+    });
+    scanning = true;
+    if (view !== "scan"){ await stopCamera(); say(""); $("camBtn").disabled = false; return; }
+    $("camBtn").textContent = "Stop camera";
+    say("Point the camera at the QR code.");
+  } catch(e){ say("Camera unavailable. Allow camera access and use an HTTPS address, or upload an image."); }
+  $("camBtn").disabled = false;
+};
+$("file").onchange = async ev => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  if (!window.Html5Qrcode) return say("Scanner did not load. Check the internet, or paste the text.");
+  await stopCamera(); hide();
+  try {
+    const value = await new Html5Qrcode("reader").scanFile(f, false);
+    $("text").value = value;
+    check(value);
+  } catch(e){ $("text").value = ""; say("No QR code found in that image. Try a clearer one."); }
+};
+document.querySelectorAll("#expect button").forEach(b => b.onclick = () => setExpect(b.dataset.e));
+$("shopSelect").onchange = hide;
+$("text").oninput = hide;
+$("checkBtn").onclick = () => check($("text").value);
+$("lang").onchange = speak;
+$("replay").onclick = speak;
+
+$("yes").onclick = () => {
+  if (!last) return;
+  paint("caution","payee");
+  $("askMsg").textContent = "Check the amount, then pay in your payment app. " +
+    (last.canRemember ? "Tap Remember only after the shopkeeper confirms the money arrived." : "");
+  $("remember").hidden = !last.canRemember;
+};
+$("no").onclick = () => {
+  if (!last) return;
+  paint("danger","stop");
+  $("askMsg").textContent = "Do not pay. Ask the shopkeeper to check the sticker.";
+  $("remember").hidden = true;
+};
+$("remember").onclick = () => {
+  if (!last || !last.payee) return;
+  const {name,id} = last.payee, list = loadShops();
+  if (!confirm(`Did the shopkeeper confirm receiving your money?\n\nSave ${name} (${id})?`)) return;
+  let label = name;
+  if (list.some(s => s.name === label)) label = `${name} (${id})`;
+  const ok = storeShops([...list.filter(s => s.name !== label), {name:label,id}]);
+  drawShops();
+  $("remember").hidden = true;
+  last.canRemember = false;
+  $("askMsg").textContent = ok ? "⭐ Shop remembered. Select it next time you pay here." : "Saved for this visit only. Browser storage is blocked.";
+};
+
+$("saveShop").onclick = () => {
+  const name = $("shopName").value.trim(), id = $("shopId").value.trim();
+  if (!name || !/^[\w.\-]+@[\w.\-]+$/.test(id)) return $("shopMsg").textContent = "Enter a shop name and a valid UPI ID.";
+  const list = loadShops();
+  if (list.some(s => s.name === name) && !confirm("Replace the saved ID for this shop?")) return;
+  const ok = storeShops([...list.filter(s => s.name !== name), {name,id}]);
+  drawShops("s:" + id + "|" + name); hide();
+  $("shopMsg").textContent = ok ? "Shop saved on this device." : "Saved for this visit only. Browser storage is blocked.";
+};
+$("clearShops").onclick = () => {
+  if (!confirm("Delete all saved shops?")) return;
+  storeShops([]); drawShops(); hide();
+  $("shopMsg").textContent = "Saved shops deleted.";
+};
+
+const DEMOS = {
+  cashback:["receive","upi://pay?pa=scammer@demo&pn=Test&am=5000"],
+  first:["shop","upi://pay?pa=newshop@demo&pn=New%20Demo%20Shop"],
+  genuine:["shop","upi://pay?pa=shop@demo&pn=Demo%20Tea%20Stall",true],
+  swapped:["shop","upi://pay?pa=fake@demo&pn=Demo%20Tea%20Stall",true],
+  phish:["web","http://demobank-kyc.example/verify"]
+};
+document.querySelectorAll("[data-demo]").forEach(b => b.onclick = async () => {
+  await stopCamera();
+  location.hash = "scan";
+  showPage("scan");
+  const [e, value, listed] = DEMOS[b.dataset.demo];
+  setExpect(e);
+  const d = DIRECTORY[0];
+  drawShops(listed ? "d:" + d.id + "|" + d.name : "");
+  $("text").value = value;
+  check(value);
+});
+$("dirList").replaceChildren(...DIRECTORY.map(d => Object.assign(document.createElement("li"),{textContent:`${d.name}: ${d.id}`})));
+
+/* Pages: the address after # picks the page, so the Back button works */
+let view = "";
+function showPage(name){
+  if (!["home","scan","shops","demo"].includes(name)) name = "home";
+  if (name === view) return;
+  if (view === "scan"){
+    stopCamera();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  view = name;
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name);
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#" + name ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  scrollTo(0,0);
+}
+addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+
+drawShops();
+showPage(location.hash.slice(1));
+if (window.speechSynthesis) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
